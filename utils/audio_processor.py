@@ -2,7 +2,7 @@ import yt_dlp
 from pydub import AudioSegment
 import os
 
-DOWNLOAD_DIR = 'downloades'
+DOWNLOAD_DIR = 'downloads'
 # Chunks shorter than this are merged into the previous chunk
 MIN_CHUNK_MS = 1000
 
