@@ -1,0 +1,30 @@
+# Python 3.14
+# System packages (not installable with pip): ffmpeg, and Deno for yt-dlp's YouTube support
+
+# Audio download and transcription
+yt-dlp[default]>=2026.12.12        # left uncapped: YouTube changes often
+openai-whisper==20250625           # local Whisper, installs PyTorch
+pydub==0.25.1                      # audio conversion and chunking
+audioop-lts>=0.2.1; python_version >= "3.13"  # pydub needs audioop, removed in 3.13
+
+# LLM and LCEL chains
+langchain>=1.7.1,<2
+langchain-core>=1.9.8,<2
+langchain-openai>=1.8.11,<2
+
+# RAG pipeline
+langchain-text-splitters>=1.2.0,<2
+langchain-chroma>=1.2.0,<2
+langchain-huggingface>=1.3.0,<2
+chromadb>=1.5.9,<2
+sentence-transformers>=6.3.0,<7
+
+# UI
+streamlit>=1.69.0,<2
+
+# PDF export (TXT export needs no package)
+fpdf2>=2.9.0,<3
+uharfbuzz>=0.57.0                  # shapes Hindi (Devanagari) text correctly in PDFs
+
+# Config
+python-dotenv>=1.2.5,<2            # loads OPENAI_API_KEY from .env
