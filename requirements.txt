@@ -3,7 +3,8 @@
 
 # Audio download and transcription
 yt-dlp[default]>=2026.12.12        # left uncapped: YouTube changes often
-openai-whisper==20250625           # local Whisper, installs PyTorch
+faster-whisper>=1.2.1,<2           # local Whisper, tuned for CPUs
+av<19                              # faster-whisper 1.2.1 breaks with av 19
 pydub==0.25.1                      # audio conversion and chunking
 audioop-lts>=0.2.1; python_version >= "3.13"  # pydub needs audioop, removed in 3.13
 

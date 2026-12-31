@@ -1,6 +1,6 @@
 import os
 
-import whisper
+from faster_whisper import WhisperModel
 
 # Whisper model size: tiny, base, small, medium, large or turbo
 WHISPER_MODEL = os.getenv("WHISPER_MODEL", "small")
@@ -8,7 +8,7 @@ WHISPER_MODEL = os.getenv("WHISPER_MODEL", "small")
 _model = None
 
 
-def load_model() -> whisper.Whisper:
+def load_model() -> WhisperModel:
     """Load the Whisper model on first use and reuse it afterwards.
 
     Returns:
@@ -18,7 +18,8 @@ def load_model() -> whisper.Whisper:
 
     if _model is None:
         print(f"Loading Whisper model '{WHISPER_MODEL}'...")
-        _model = whisper.load_model(WHISPER_MODEL)
+        # int8 needs far less memory than full precision, and is faster on a CPU
+        _model = WhisperModel(WHISPER_MODEL, device="cpu", compute_type="int8")
         print("Whisper model loaded successfully")
 
     return _model
@@ -37,8 +38,9 @@ def transcribe_chunk(chunk_path: str, translate: bool = False) -> str:
     """
     model = load_model()
     task = "translate" if translate else "transcribe"
-    result = model.transcribe(chunk_path, task=task)
-    return result["text"].strip()
+    # vad_filter skips silence, where Whisper tends to invent words
+    segments, _ = model.transcribe(chunk_path, task=task, vad_filter=True)
+    return "".join(segment.text for segment in segments).strip()
 
 
 def transcribe_all(chunks: list, translate: bool = False, on_progress=None) -> str:

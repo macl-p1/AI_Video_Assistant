@@ -2,7 +2,7 @@
 
 Turns a video or audio recording into meeting minutes: a summary, action items, decisions and open questions. You can then ask questions about what was said, and download everything as PDF or text.
 
-Speech is transcribed on your computer with Whisper. The transcript text is sent to OpenAI to write the minutes and answer questions.
+Speech is transcribed on your computer with [faster-whisper](https://github.com/SYSTRAN/faster-whisper). The transcript text is sent to OpenAI to write the minutes and answer questions.
 
 ## Set up
 
