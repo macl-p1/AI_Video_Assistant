@@ -2,7 +2,7 @@ import yt_dlp
 from pydub import AudioSegment
 import os
 
-DOWNLOAD_DIR = 'downloads'
+DOWNLOAD_DIR = "downloads"
 # Chunks shorter than this are merged into the previous chunk
 MIN_CHUNK_MS = 1000
 
@@ -45,7 +45,9 @@ def download_youtube_audio(url: str) -> str:
         info = ydl.extract_info(url, download=True)
 
     if info.get("_type") == "playlist":
-        raise ValueError(f"Playlists are not supported, give a single video link: {url}")
+        raise ValueError(
+            f"Playlists are not supported, give a single video link: {url}"
+        )
 
     # yt-dlp records the final path here, after the WAV conversion
     downloads = info.get("requested_downloads")
@@ -103,7 +105,9 @@ def chunk_audio(wav_path: str, chunk_minutes: float = 10) -> list:
     """
     chunk_ms = int(chunk_minutes * 60 * 1000)
     if chunk_ms < MIN_CHUNK_MS:
-        raise ValueError(f"chunk_minutes must be at least 1 second, got {chunk_minutes}")
+        raise ValueError(
+            f"chunk_minutes must be at least 1 second, got {chunk_minutes}"
+        )
 
     audio = AudioSegment.from_wav(wav_path)
     if len(audio) == 0:
