@@ -143,8 +143,8 @@ def source_form() -> None:
             st.session_state.job = Job(name, translate, link, upload)
             st.rerun()
     st.caption(
-        "Speech is transcribed on this computer. Only the text is sent to OpenAI, "
-        "to write the minutes and answer questions."
+        "The app transcribes the speech itself. Only the text is sent to OpenAI, to "
+        "write the minutes and answer questions."
     )
 
 

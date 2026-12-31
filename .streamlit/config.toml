@@ -1,6 +1,4 @@
 [server]
-# The app has no login, so only this computer can open it
-address = "localhost"
 enableStaticServing = true
 maxUploadSize = 1000
 

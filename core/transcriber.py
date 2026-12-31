@@ -9,7 +9,9 @@ WHISPER_MODEL = os.getenv("WHISPER_MODEL", "small")
 # Higher values need more memory.
 BATCH_SIZE = 4
 # Leave some of the CPU free for the app and the rest of the computer
-CPU_THREADS = max(4, (os.cpu_count() or 4) * 2 // 3)
+CPU_THREADS = int(
+    os.getenv("WHISPER_THREADS") or max(4, (os.cpu_count() or 4) * 2 // 3)
+)
 
 _model = None
 

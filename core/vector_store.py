@@ -1,21 +1,32 @@
 from functools import lru_cache
 
+from chromadb.utils.embedding_functions import ONNXMiniLM_L6_V2
 from langchain_chroma import Chroma
 from langchain_core.documents import Document
-from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_core.embeddings import Embeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 CHROMA_DIR = "vector_db"
 COLLECTION_NAME = "meeting_transcript"
-EMBEDDING_MODEL = "all-MiniLM-L6-v2"
+
+
+class MiniLMEmbeddings(Embeddings):
+    """The all-MiniLM-L6-v2 model on ONNX, which does not need PyTorch."""
+
+    def __init__(self):
+        self._model = ONNXMiniLM_L6_V2(preferred_providers=["CPUExecutionProvider"])
+
+    def embed_documents(self, texts: list) -> list:
+        return [vector.tolist() for vector in self._model(texts)]
+
+    def embed_query(self, text: str) -> list:
+        return self.embed_documents([text])[0]
 
 
 @lru_cache(maxsize=1)
 def get_embeddings():
     """Load the embedding model on first use and reuse it afterwards."""
-    return HuggingFaceEmbeddings(
-        model_name=EMBEDDING_MODEL, model_kwargs={"device": "cpu"}
-    )
+    return MiniLMEmbeddings()
 
 
 def build_vector_store(
