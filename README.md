@@ -1,44 +1,78 @@
 # AI Video Assistant
 
-Turns a video or audio recording into meeting minutes: a summary, action items, decisions and open questions. You can then ask questions about what was said, and download everything as PDF or text.
+Turn a video or audio recording into meeting minutes, then ask questions about what was said.
 
-Speech is transcribed on your computer with [faster-whisper](https://github.com/SYSTRAN/faster-whisper). The transcript text is sent to OpenAI to write the minutes and answer questions.
+![A finished meeting, with its summary on the left and the question panel on the right](docs/screenshot.png)
 
-## Set up
+## Features
 
-You need Python 3.14, [FFmpeg](https://ffmpeg.org/download.html) and an OpenAI API key. Install [Deno](https://docs.deno.com/runtime/getting_started/installation/) too if you want YouTube links to work reliably.
+- Accepts a YouTube link or an uploaded video or audio file
+- Writes a summary, action items, decisions and open questions
+- Answers questions using only the transcript
+- Can translate speech into English
+- Exports to PDF and text, including Hindi
+- Saves meetings so you can reopen them later
+
+Speech is transcribed by the app itself with [faster-whisper](https://github.com/SYSTRAN/faster-whisper). Only the transcript text is sent to OpenAI.
+
+## Run it on your computer
+
+You need Python 3.14, [FFmpeg](https://ffmpeg.org/download.html) and an [OpenAI API key](https://platform.openai.com/api-keys). For YouTube links, also install [Deno](https://docs.deno.com/runtime/getting_started/installation/).
 
 ```bash
+git clone https://github.com/macl-p1/AI_Video_Assistant.git
+cd AI_Video_Assistant
 python -m venv .venv
-source .venv/bin/activate
+source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env    # then add your OpenAI API key
-```
-
-## Run
-
-```bash
+cp .env.example .env           # then add your OpenAI API key
 streamlit run app.py
 ```
 
-The first recording takes longer, because the Whisper model has to download. If your computer runs short of memory, choose a smaller `WHISPER_MODEL` in `.env`.
+The first recording takes longer because the speech model has to download.
 
-Meetings are saved in `data/` and their search indexes in `vector_db/`. The app has no login, so it only accepts connections from your own computer.
+## Settings
+
+Set these in `.env`, or as secrets when the app is hosted.
+
+| Name | Purpose |
+|---|---|
+| `OPENAI_API_KEY` | Required. Writes the minutes and answers questions. |
+| `WHISPER_MODEL` | `tiny`, `base`, `small` (default), `medium`, `large` or `turbo`. Bigger models are more accurate, but slower and need more memory. `turbo` cannot translate. |
+| `APP_PASSWORD` | Required when anyone else can reach the app. Without it, only your own computer can open the app. |
+| `WHISPER_THREADS` | CPU threads used for transcription. Defaults to about two thirds of the CPU. |
+
+## Host it on Streamlit Community Cloud
+
+1. Open [share.streamlit.io](https://share.streamlit.io), sign in with GitHub and create an app from this repository, with `app.py` as the main file.
+2. In **Advanced settings**, choose Python 3.14 and add these secrets:
+
+   ```toml
+   OPENAI_API_KEY = "your-key"
+   APP_PASSWORD = "a-long-password"
+   WHISPER_MODEL = "base"
+   WHISPER_THREADS = "2"
+   ```
+
+3. Deploy.
+
+Everyone with the password shares the same meetings and uses your OpenAI credit. Hosted storage is temporary, so download any minutes you want to keep. YouTube often blocks downloads from cloud servers; if a link fails, upload the file instead.
 
 ## Limits
 
 - Playlists and live streams are not supported.
-- PDF export covers Latin and Devanagari (Hindi) text. Use the text download for other scripts.
-- Chat answers each question separately and does not remember the previous one.
+- PDF export covers Latin and Devanagari text. Use the text export for other scripts.
+- Each question is answered on its own, without remembering the previous one.
 
-## Code
+## How it works
 
-| Path | What it does |
-|---|---|
-| `app.py`, `ui/` | Streamlit interface |
-| `core/pipeline.py` | Runs the steps from recording to minutes |
-| `core/` | Transcription, summary, extraction and question answering |
-| `utils/` | Audio preparation, saved meetings and export |
-| `tests/` | `python -m unittest discover tests` |
+1. `utils/audio_processor.py` downloads or converts the recording and splits it into 10-minute parts.
+2. `core/transcriber.py` turns the speech into text.
+3. `core/summarize.py` and `core/extractor.py` write the minutes.
+4. `core/vector_store.py` and `core/rag_engine.py` index the transcript and answer questions.
 
-The Mukta font in `static/fonts/` is under the SIL Open Font License.
+`core/pipeline.py` runs these steps, and `ui/` holds the Streamlit interface. Run the tests with `python -m unittest discover tests`.
+
+## Credits
+
+The Mukta font in `static/fonts/` is licensed under the [SIL Open Font License](static/fonts/OFL.txt).
