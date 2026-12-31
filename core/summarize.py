@@ -1,16 +1,9 @@
-import os
-
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnableLambda, RunnablePassthrough
-from langchain_openai import ChatOpenAI
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-
-def get_llm():
-    return ChatOpenAI(
-        model="gpt-5.4-mini", api_key=os.getenv("OPENAI_API_KEY"), temperature=0.5
-    )
+from core.llm import get_llm
 
 
 def split_transcript(transcript: str) -> list:
@@ -23,7 +16,7 @@ def summarize(transcript: str) -> str:
     if not transcript.strip():
         raise ValueError("Cannot summarize an empty transcript")
 
-    llm = get_llm()
+    llm = get_llm(temperature=0.5)
 
     map_prompt = ChatPromptTemplate.from_messages(
         [
@@ -66,7 +59,7 @@ def generate_title(transcript: str) -> str:
     if not transcript.strip():
         raise ValueError("Cannot title an empty transcript")
 
-    llm = get_llm()
+    llm = get_llm(temperature=0.5)
 
     title_chain = (
         RunnablePassthrough()

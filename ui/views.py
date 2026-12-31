@@ -4,6 +4,7 @@ from pathlib import Path
 
 import streamlit as st
 
+from core.llm import DAILY_TOKEN_LIMIT, tokens_used_today
 from core.pipeline import analyze_meeting, get_chat_chain, remove_meeting
 from ui.jobs import Job, explain
 from utils import exporter, storage
@@ -76,6 +77,9 @@ def sidebar(current_id: str) -> None:
             type="primary",
             width="stretch",
             on_click=open_meeting,
+        )
+        st.caption(
+            f"OpenAI tokens today: {tokens_used_today():,} of {DAILY_TOKEN_LIMIT:,}"
         )
         meetings = storage.list_meetings()
         if not meetings:

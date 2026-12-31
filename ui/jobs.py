@@ -9,6 +9,7 @@ from openai import OpenAIError
 from pydub.exceptions import CouldntDecodeError
 from yt_dlp.utils import DownloadError
 
+from core.llm import TokenLimitError
 from core.pipeline import analyze_meeting, transcribe_source
 
 
@@ -69,6 +70,8 @@ def explain(error: Exception) -> str:
     if isinstance(error, ValueError):
         # Drop the temporary file path, which means nothing to the user
         return re.sub(r" in: /.*$", " in this file.", str(error))
+    if isinstance(error, TokenLimitError):
+        return str(error)
     if isinstance(error, OpenAIError):
         return (
             "OpenAI could not be reached or refused the request. Check your "

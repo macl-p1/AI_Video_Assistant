@@ -3,15 +3,17 @@
 Run with: python -m unittest discover tests
 """
 
+import json
 import os
 import tempfile
 import unittest
+import uuid
 from types import SimpleNamespace as Fake
 from unittest.mock import patch
 
 from pydub.generators import Sine
 
-from core import pipeline, transcriber
+from core import llm, pipeline, transcriber
 from ui.jobs import explain
 from utils import exporter, storage
 
@@ -88,6 +90,39 @@ class ProgressTest(unittest.TestCase):
             text = transcriber.transcribe_all(["1.wav", "2.wav"], False, seen.append)
         self.assertEqual(text, "a b a b")
         self.assertEqual(seen, [0, 0.25, 0.5, 0.5, 0.75, 1, 1])
+
+
+class TokenBudgetTest(TempFolderTest):
+    def start(self, budget, text="x" * 1000):
+        run_id = uuid.uuid4()
+        budget.on_chat_model_start({}, [[Fake(content=text)]], run_id=run_id)
+        return run_id
+
+    def end(self, budget, run_id, total):
+        message = Fake(usage_metadata={"total_tokens": total})
+        response = Fake(generations=[[Fake(message=message)]])
+        budget.on_llm_end(response, run_id=run_id)
+
+    def test_real_usage_replaces_the_estimate(self):
+        budget = llm.TokenBudget()
+        self.end(budget, self.start(budget), 300)
+        self.end(budget, self.start(budget), 200)
+        self.assertEqual(llm.tokens_used_today(), 500)
+
+    def test_calls_running_together_cannot_pass_the_limit(self):
+        budget = llm.TokenBudget()
+        with patch("core.llm.DAILY_TOKEN_LIMIT", 12_000):
+            self.start(budget)
+            self.start(budget)
+            with self.assertRaises(llm.TokenLimitError):
+                self.start(budget)
+        self.assertEqual(llm.tokens_used_today(), 10_000)
+
+    def test_a_new_day_starts_at_zero(self):
+        os.makedirs("data")
+        with open(llm.USAGE_FILE, "w") as f:
+            json.dump({"day": "2020-01-01", "tokens": 5}, f)
+        self.assertEqual(llm.tokens_used_today(), 0)
 
 
 class ExplainTest(unittest.TestCase):

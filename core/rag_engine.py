@@ -1,10 +1,8 @@
-import os
-
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnableLambda, RunnablePassthrough
-from langchain_openai import ChatOpenAI
 
+from core.llm import get_llm
 from core.vector_store import (
     COLLECTION_NAME,
     build_vector_store,
@@ -12,12 +10,6 @@ from core.vector_store import (
     is_indexed,
     load_vector_store,
 )
-
-
-def get_llm():
-    return ChatOpenAI(
-        model="gpt-5.4-mini", api_key=os.getenv("OPENAI_API_KEY"), temperature=0.3
-    )
 
 
 def format_docs(docs):
@@ -49,7 +41,7 @@ def _chain_from_store(vector_store):
             "question": RunnablePassthrough(),
         }
         | prompt
-        | get_llm()
+        | get_llm(temperature=0.3)
         | StrOutputParser()
     )
 

@@ -38,6 +38,7 @@ Set these in `.env`, or as secrets when the app is hosted.
 | Name | Purpose |
 |---|---|
 | `OPENAI_API_KEY` | Required. Writes the minutes and answers questions. |
+| `OPENAI_DAILY_TOKEN_LIMIT` | The app stops calling OpenAI after this many tokens in a day (UTC). Default: 2,000,000. |
 | `WHISPER_MODEL` | `tiny`, `base`, `small` (default), `medium`, `large` or `turbo`. Bigger models are more accurate, but slower and need more memory. `turbo` cannot translate. |
 | `APP_PASSWORD` | Required when anyone else can reach the app. Without it, only your own computer can open the app. |
 | `WHISPER_THREADS` | CPU threads used for transcription. Defaults to about two thirds of the CPU. |
