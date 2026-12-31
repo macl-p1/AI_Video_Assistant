@@ -1,14 +1,20 @@
 import os
 
-from faster_whisper import WhisperModel
+from faster_whisper import BatchedInferencePipeline, WhisperModel
 
 # Whisper model size: tiny, base, small, medium, large or turbo
 WHISPER_MODEL = os.getenv("WHISPER_MODEL", "small")
 
+# Speech is cut at pauses and this many pieces are transcribed at the same time.
+# Higher values need more memory.
+BATCH_SIZE = 4
+# Leave some of the CPU free for the app and the rest of the computer
+CPU_THREADS = max(4, (os.cpu_count() or 4) * 2 // 3)
+
 _model = None
 
 
-def load_model() -> WhisperModel:
+def load_model() -> BatchedInferencePipeline:
     """Load the Whisper model on first use and reuse it afterwards.
 
     Returns:
@@ -19,7 +25,14 @@ def load_model() -> WhisperModel:
     if _model is None:
         print(f"Loading Whisper model '{WHISPER_MODEL}'...")
         # int8 needs far less memory than full precision, and is faster on a CPU
-        _model = WhisperModel(WHISPER_MODEL, device="cpu", compute_type="int8")
+        _model = BatchedInferencePipeline(
+            WhisperModel(
+                WHISPER_MODEL,
+                device="cpu",
+                compute_type="int8",
+                cpu_threads=CPU_THREADS,
+            )
+        )
         print("Whisper model loaded successfully")
 
     return _model
@@ -39,7 +52,9 @@ def transcribe_chunk(chunk_path: str, translate: bool = False) -> str:
     model = load_model()
     task = "translate" if translate else "transcribe"
     # vad_filter skips silence, where Whisper tends to invent words
-    segments, _ = model.transcribe(chunk_path, task=task, vad_filter=True)
+    segments, _ = model.transcribe(
+        chunk_path, task=task, vad_filter=True, batch_size=BATCH_SIZE
+    )
     return "".join(segment.text for segment in segments).strip()
 
 
