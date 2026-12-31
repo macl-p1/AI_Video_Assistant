@@ -41,20 +41,26 @@ def transcribe_chunk(chunk_path: str, translate: bool = False) -> str:
     return result["text"].strip()
 
 
-def transcribe_all(chunks: list, translate: bool = False) -> str:
+def transcribe_all(chunks: list, translate: bool = False, on_progress=None) -> str:
     """Transcribe audio chunks in order and join them into one transcript.
 
     Args:
         chunks: Audio file paths, in playback order.
         translate: If True, translate the speech into English.
+        on_progress: Optional function called as on_progress(done, total)
+            before the first chunk and after each one.
 
     Returns:
         The full transcript. Chunks with no speech add nothing to it.
     """
     texts = []
+    if on_progress:
+        on_progress(0, len(chunks))
     for i, chunk_path in enumerate(chunks, start=1):
         print(f"Transcribing chunk {i}/{len(chunks)}...")
         texts.append(transcribe_chunk(chunk_path, translate=translate))
+        if on_progress:
+            on_progress(i, len(chunks))
 
     print("Transcription completed!")
     return " ".join(text for text in texts if text)

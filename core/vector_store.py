@@ -1,6 +1,7 @@
-import os
+from functools import lru_cache
+
 from langchain_chroma import Chroma
-from langchain_community import HuggingFaceEmbeddings
+from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.documents import Document
 
@@ -9,13 +10,24 @@ COLLECTION_NAME = "meeting_transcript"
 EMBEDDING_MODEL = "all-MiniLM-L6-v2"
 
 
+@lru_cache(maxsize=1)
 def get_embeddings():
+    """Load the embedding model on first use and reuse it afterwards."""
     return HuggingFaceEmbeddings(
         model_name=EMBEDDING_MODEL, model_kwargs={"device": "cpu"}
     )
 
 
-def build_vector_store(transcript: str) -> Chroma:
+def build_vector_store(
+    transcript: str, collection_name: str = COLLECTION_NAME
+) -> Chroma:
+    """Index a transcript, replacing anything already in the collection.
+
+    Args:
+        transcript: The full transcript text.
+        collection_name: Give each meeting its own name, so that questions
+            about one meeting are never answered from another.
+    """
     print("Building vector Store")
 
     splitter = RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=50)
@@ -26,26 +38,27 @@ def build_vector_store(transcript: str) -> Chroma:
         for i, chunk in enumerate(chunks)
     ]
 
-    embeddings = get_embeddings()
-    vector_store = Chroma.from_documents(
-        documents=docs,
-        embedding=embeddings,
-        collection_name=COLLECTION_NAME,
-        persist_directory=CHROMA_DIR,
-    )
+    vector_store = load_vector_store(collection_name)
+    vector_store.reset_collection()
+    vector_store.add_documents(docs)
 
     return vector_store
 
 
-def load_vector_store() -> Chroma:
-    embeddings = get_embeddings()
-    vector_store = Chroma(
-        collection_name=COLLECTION_NAME,
-        embedding_function=embeddings,
+def load_vector_store(collection_name: str = COLLECTION_NAME) -> Chroma:
+    return Chroma(
+        collection_name=collection_name,
+        embedding_function=get_embeddings(),
         persist_directory=CHROMA_DIR,
     )
 
-    return vector_store
+
+def is_indexed(vector_store: Chroma) -> bool:
+    return bool(vector_store.get(limit=1)["ids"])
+
+
+def delete_vector_store(collection_name: str) -> None:
+    load_vector_store(collection_name).delete_collection()
 
 
 def get_retriever(vector_store: Chroma, k: int = 4):

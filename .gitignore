@@ -23,7 +23,9 @@ downloads/
 *.m4a
 *.webm
 
-# Local app data (vector store, Streamlit secrets)
+# Local app data (saved meetings, vector store, Streamlit secrets)
+data/
+vector_db/
 chroma_db/
 .streamlit/secrets.toml
 
