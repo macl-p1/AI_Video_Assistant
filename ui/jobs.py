@@ -49,7 +49,7 @@ class Job:
             )
             self.meeting_id = meeting["id"]
             self._report("analyze", 0)
-            analyze_meeting(meeting)
+            analyze_meeting(meeting, self._report)
         except Exception as e:
             traceback.print_exc()
             self.error = explain(e)

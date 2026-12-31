@@ -1,6 +1,6 @@
 import os
 import threading
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from core.extractor import (
     extract_action_items,
@@ -64,7 +64,7 @@ def transcribe_source(
             transcript = transcribe_all(
                 chunks,
                 translate=translate,
-                on_progress=lambda done, total: report("transcribe", done / total),
+                on_progress=lambda fraction: report("transcribe", fraction),
             )
     finally:
         _delete_audio(chunks, downloaded=is_link(source))
@@ -78,8 +78,15 @@ def transcribe_source(
     return meeting
 
 
-def analyze_meeting(meeting: dict) -> dict:
-    """Fill in the title, summary and other insights, then save the meeting."""
+def analyze_meeting(meeting: dict, on_progress=None) -> dict:
+    """Fill in the title, summary and other insights, then save the meeting.
+
+    Args:
+        meeting: A meeting with a transcript.
+        on_progress: Optional function called as on_progress("analyze",
+            fraction) as each insight is finished.
+    """
+    report = on_progress or (lambda stage, fraction: None)
     tasks = {
         "title": generate_title,
         "summary": summarize,
@@ -92,6 +99,8 @@ def analyze_meeting(meeting: dict) -> dict:
             key: pool.submit(task, meeting["transcript"])
             for key, task in tasks.items()
         }
+        for done, _ in enumerate(as_completed(futures.values()), start=1):
+            report("analyze", done / len(tasks))
         insights = {key: future.result().strip() for key, future in futures.items()}
 
     meeting = {**meeting, **insights}

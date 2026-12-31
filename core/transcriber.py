@@ -38,13 +38,17 @@ def load_model() -> BatchedInferencePipeline:
     return _model
 
 
-def transcribe_chunk(chunk_path: str, translate: bool = False) -> str:
+def transcribe_chunk(
+    chunk_path: str, translate: bool = False, on_progress=None
+) -> str:
     """Transcribe a single audio file.
 
     Args:
         chunk_path: Path of the audio file.
         translate: If True, translate the speech into English instead of
             transcribing it in the spoken language.
+        on_progress: Optional function called with the fraction done, 0 to 1,
+            as the pieces of the file are finished.
 
     Returns:
         The transcript text, without surrounding spaces.
@@ -52,10 +56,15 @@ def transcribe_chunk(chunk_path: str, translate: bool = False) -> str:
     model = load_model()
     task = "translate" if translate else "transcribe"
     # vad_filter skips silence, where Whisper tends to invent words
-    segments, _ = model.transcribe(
+    segments, info = model.transcribe(
         chunk_path, task=task, vad_filter=True, batch_size=BATCH_SIZE
     )
-    return "".join(segment.text for segment in segments).strip()
+    texts = []
+    for segment in segments:  # each piece is transcribed as the loop reaches it
+        texts.append(segment.text)
+        if on_progress:
+            on_progress(min(segment.end / info.duration, 1))
+    return "".join(texts).strip()
 
 
 def transcribe_all(chunks: list, translate: bool = False, on_progress=None) -> str:
@@ -64,20 +73,25 @@ def transcribe_all(chunks: list, translate: bool = False, on_progress=None) -> s
     Args:
         chunks: Audio file paths, in playback order.
         translate: If True, translate the speech into English.
-        on_progress: Optional function called as on_progress(done, total)
-            before the first chunk and after each one.
+        on_progress: Optional function called with the fraction of all chunks
+            done, 0 to 1.
 
     Returns:
         The full transcript. Chunks with no speech add nothing to it.
     """
+    report = on_progress or (lambda fraction: None)
     texts = []
-    if on_progress:
-        on_progress(0, len(chunks))
+    report(0)
     for i, chunk_path in enumerate(chunks, start=1):
         print(f"Transcribing chunk {i}/{len(chunks)}...")
-        texts.append(transcribe_chunk(chunk_path, translate=translate))
-        if on_progress:
-            on_progress(i, len(chunks))
+        texts.append(
+            transcribe_chunk(
+                chunk_path,
+                translate=translate,
+                on_progress=lambda part, i=i: report((i - 1 + part) / len(chunks)),
+            )
+        )
+        report(i / len(chunks))
 
     print("Transcription completed!")
     return " ".join(text for text in texts if text)

@@ -43,7 +43,8 @@ h1 { line-height: 1.08 !important; letter-spacing: -.02em; text-wrap: balance; }
   display: flex; justify-content: space-between; margin: 0 !important; padding: .8rem 0;
   border-bottom: 1px solid var(--line); color: var(--muted);
 }
-.steps em { font-style: normal; }
+.steps em { font-style: normal; font-variant-numeric: tabular-nums; }
+.st-key-progress_bar { max-width: 34rem; }
 .steps .now { color: var(--ink); font-weight: 600; }
 .steps .now span { background: linear-gradient(var(--marker), var(--marker)) no-repeat 0 60% / 100% 78%; }
 .steps .done em { color: var(--accent); }

@@ -6,11 +6,12 @@ Run with: python -m unittest discover tests
 import os
 import tempfile
 import unittest
+from types import SimpleNamespace as Fake
 from unittest.mock import patch
 
 from pydub.generators import Sine
 
-from core import pipeline
+from core import pipeline, transcriber
 from ui.jobs import explain
 from utils import exporter, storage
 
@@ -73,6 +74,20 @@ class PipelineTest(TempFolderTest):
             with self.assertRaisesRegex(ValueError, "No speech"):
                 pipeline.transcribe_source("call.mp3")
         self.assertEqual(os.listdir(), ["call.mp3"])
+
+
+class ProgressTest(unittest.TestCase):
+    def test_fraction_grows_across_chunks(self):
+        class Model:
+            def transcribe(self, path, **options):
+                pieces = [Fake(text=" a", end=5), Fake(text=" b", end=10.2)]
+                return iter(pieces), Fake(duration=10)
+
+        seen = []
+        with patch("core.transcriber.load_model", return_value=Model()):
+            text = transcriber.transcribe_all(["1.wav", "2.wav"], False, seen.append)
+        self.assertEqual(text, "a b a b")
+        self.assertEqual(seen, [0, 0.25, 0.5, 0.5, 0.75, 1, 1])
 
 
 class ExplainTest(unittest.TestCase):

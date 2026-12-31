@@ -169,14 +169,17 @@ def progress_steps() -> None:
         st.rerun()
 
     current = [key for key, _ in STAGES].index(job.stage)
+    # Getting the audio is short and has no measurable progress
+    now = "In progress" if job.stage == "audio" else f"{job.fraction:.0%}"
     items = ""
     for i, (_, label) in enumerate(STAGES):
         state = "done" if i < current else "now" if i == current else "next"
-        note = {"done": "Done", "now": "In progress", "next": ""}[state]
+        note = {"done": "Done", "now": now, "next": ""}[state]
         items += f'<li class="{state}"><span>{label}</span><em>{note}</em></li>'
     st.html(f'<ol class="steps">{items}</ol>')
-    if job.stage == "transcribe" and job.fraction > 0:
-        st.progress(job.fraction, text=f"{job.fraction:.0%} transcribed")
+    if job.stage != "audio":
+        with st.container(key="progress_bar"):
+            st.progress(job.fraction)
     st.caption(
         "Long recordings can take a while to transcribe. You can open other "
         "meetings in the meantime."
