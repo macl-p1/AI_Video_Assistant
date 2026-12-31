@@ -96,8 +96,7 @@ def analyze_meeting(meeting: dict, on_progress=None) -> dict:
     }
     with ThreadPoolExecutor(max_workers=len(tasks)) as pool:
         futures = {
-            key: pool.submit(task, meeting["transcript"])
-            for key, task in tasks.items()
+            key: pool.submit(task, meeting["transcript"]) for key, task in tasks.items()
         }
         for done, _ in enumerate(as_completed(futures.values()), start=1):
             report("analyze", done / len(tasks))

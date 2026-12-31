@@ -38,9 +38,7 @@ def load_model() -> BatchedInferencePipeline:
     return _model
 
 
-def transcribe_chunk(
-    chunk_path: str, translate: bool = False, on_progress=None
-) -> str:
+def transcribe_chunk(chunk_path: str, translate: bool = False, on_progress=None) -> str:
     """Transcribe a single audio file.
 
     Args:

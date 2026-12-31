@@ -56,9 +56,7 @@ def to_pdf(meeting: dict) -> bytes:
     def write(text, size, style="", color=(19, 32, 28), gap=0):
         pdf.set_font("Mukta", style, size)
         pdf.set_text_color(*color)
-        pdf.multi_cell(
-            0, size * 0.55, text, align="L", new_x="LMARGIN", new_y="NEXT"
-        )
+        pdf.multi_cell(0, size * 0.55, text, align="L", new_x="LMARGIN", new_y="NEXT")
         pdf.ln(gap)
 
     write(meeting["title"], 22, "B", gap=1)

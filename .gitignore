@@ -15,7 +15,6 @@ build/
 dist/
 
 # Downloaded and processed media
-downloades/
 downloads/
 *.wav
 *.mp3
@@ -26,13 +25,9 @@ downloads/
 # Local app data (saved meetings, vector store, Streamlit secrets)
 data/
 vector_db/
-chroma_db/
 .streamlit/secrets.toml
 
 # Editors and OS files
 .vscode/
 .idea/
 .DS_Store
-
-# Local scratch script
-test.py

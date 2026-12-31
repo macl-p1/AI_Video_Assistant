@@ -2,9 +2,9 @@ from dotenv import load_dotenv
 
 load_dotenv()  # before the imports below: core.transcriber reads WHISPER_MODEL
 
-import streamlit as st  # noqa: E402
+import streamlit as st
 
-from ui import views  # noqa: E402
+from ui import views
 
 st.set_page_config(
     page_title="AI Video Assistant",

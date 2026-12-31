@@ -1,8 +1,10 @@
 import os
-from langchain_openai import ChatOpenAI
-from langchain_core.prompts import ChatPromptTemplate
+
 from langchain_core.output_parsers import StrOutputParser
-from langchain_core.runnables import RunnablePassthrough, RunnableLambda
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.runnables import RunnableLambda, RunnablePassthrough
+from langchain_openai import ChatOpenAI
+
 from core.vector_store import (
     COLLECTION_NAME,
     build_vector_store,
@@ -67,10 +69,3 @@ def load_rag_chain(collection_name: str = COLLECTION_NAME):
     if not is_indexed(vector_store):
         raise ValueError(f"No indexed transcript found in '{collection_name}'")
     return _chain_from_store(vector_store)
-
-
-def ask_question(rag_chain, question: str) -> str:
-    print(f"Question : {question}")
-    answer = rag_chain.invoke(question)
-    print(f"answer :{answer}")
-    return answer

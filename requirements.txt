@@ -9,7 +9,6 @@ pydub==0.25.1                      # audio conversion and chunking
 audioop-lts>=0.2.1; python_version >= "3.13"  # pydub needs audioop, removed in 3.13
 
 # LLM and LCEL chains
-langchain>=1.7.1,<2
 langchain-core>=1.9.8,<2
 langchain-openai>=1.8.11,<2
 
