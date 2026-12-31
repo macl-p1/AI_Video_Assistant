@@ -128,6 +128,10 @@ def chunk_audio(wav_path: str, chunk_minutes: float = 10) -> list:
     return chunks
 
 
+def is_link(source: str) -> bool:
+    return source.strip().strip("\"'").lower().startswith(("http://", "https://"))
+
+
 def process_input(source: str) -> list:
     """Turn a video link or a local media file into Whisper-ready chunks.
 
@@ -149,7 +153,7 @@ def process_input(source: str) -> list:
     if not source:
         raise ValueError("No video link or file path was given")
 
-    if source.lower().startswith(("http://", "https://")):
+    if is_link(source):
         print("Detected URL. Downloading audio...")
         input_path = download_youtube_audio(source)
     else:
