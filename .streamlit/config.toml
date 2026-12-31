@@ -1,0 +1,43 @@
+[server]
+# The app has no login, so only this computer can open it
+address = "localhost"
+enableStaticServing = true
+maxUploadSize = 1000
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#0b6b4f"
+backgroundColor = "#f3f6f5"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#13201c"
+borderColor = "#cdd8d3"
+linkColor = "#0b6b4f"
+font = "Mukta, sans-serif"
+headingFont = "Mukta, sans-serif"
+baseFontSize = 17
+baseRadius = "8px"
+showWidgetBorder = true
+
+[theme.sidebar]
+backgroundColor = "#e6ecea"
+
+[[theme.fontFaces]]
+family = "Mukta"
+url = "app/static/fonts/Mukta-Regular.ttf"
+weight = 400
+
+[[theme.fontFaces]]
+family = "Mukta"
+url = "app/static/fonts/Mukta-SemiBold.ttf"
+weight = 600
+
+[[theme.fontFaces]]
+family = "Mukta"
+url = "app/static/fonts/Mukta-Bold.ttf"
+weight = 700
