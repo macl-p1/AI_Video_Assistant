@@ -2,6 +2,8 @@
 
 Turn a video or audio recording into meeting minutes, then ask questions about what was said.
 
+**Live app:** [video-assistant-ai.streamlit.app](https://video-assistant-ai.streamlit.app/) (password required)
+
 ![A finished meeting, with its summary on the left and the question panel on the right](docs/screenshot.png)
 
 ## Features
