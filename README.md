@@ -35,7 +35,7 @@ The first recording takes longer because the speech model has to download.
 
 ## Settings
 
-Set these in `.env`, or as secrets when the app is hosted.
+Set these in `.env`.
 
 | Name | Purpose |
 |---|---|
@@ -44,22 +44,6 @@ Set these in `.env`, or as secrets when the app is hosted.
 | `WHISPER_MODEL` | `tiny`, `base`, `small` (default), `medium`, `large` or `turbo`. Bigger models are more accurate, but slower and need more memory. `turbo` cannot translate. |
 | `APP_PASSWORD` | Required when anyone else can reach the app. Without it, only your own computer can open the app. |
 | `WHISPER_THREADS` | CPU threads used for transcription. Defaults to about two thirds of the CPU. |
-
-## Host it on Streamlit Community Cloud
-
-1. Open [share.streamlit.io](https://share.streamlit.io), sign in with GitHub and create an app from this repository, with `app.py` as the main file.
-2. In **Advanced settings**, choose Python 3.14 and add these secrets:
-
-   ```toml
-   OPENAI_API_KEY = "your-key"
-   APP_PASSWORD = "a-long-password"
-   WHISPER_MODEL = "base"
-   WHISPER_THREADS = "2"
-   ```
-
-3. Deploy.
-
-Everyone with the password shares the same meetings and uses your OpenAI credit. Hosted storage is temporary, so download any minutes you want to keep. YouTube often blocks downloads from cloud servers; if a link fails, upload the file instead.
 
 ## Limits
 
